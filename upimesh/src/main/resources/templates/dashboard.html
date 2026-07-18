@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>DJ — UPI Offline Mesh</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 30px 20px;
+        }
+
+        .container { max-width: 950px; margin: 0 auto; }
+
+        h1 { color: #6200ea; font-size: 26px; margin-bottom: 5px; }
+        h2 { color: #333; margin: 30px 0 10px; font-size: 18px; }
+
+        p  { color: #666; margin-bottom: 10px; }
+
+        .form-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+
+        label {
+            display: inline-block;
+            width: 80px;
+            font-weight: bold;
+            color: #444;
+            margin: 8px 0;
+        }
+
+        select, input[type="number"] {
+            padding: 9px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            width: 260px;
+            font-size: 14px;
+        }
+
+        button {
+            display: block;
+            margin-top: 15px;
+            background: #6200ea;
+            color: white;
+            padding: 11px 28px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover { background: #4a00b0; }
+
+        .result {
+            margin-top: 15px;
+            padding: 13px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .result.rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        th {
+            background: #6200ea;
+            color: white;
+            padding: 12px;
+            text-align: center;
+        }
+
+        td {
+            padding: 11px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        tr:hover { background: #fafafa; }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .settled  { background: #4caf50; }
+        .rejected { background: #f44336; }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #aaa;
+            font-size: 13px;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>🏦 DJ's UPI Offline Mesh Payment System</h1>
+    <p>Payments encrypted and routed phone-to-phone
+        with zero internet on sender's device</p>
+
+    <!-- Payment Form -->
+    <div class="form-box">
+        <h2>📤 Send Offline Payment</h2>
+        <form th:action="@{/send}" method="post">
+
+            <div>
+                <label>From:</label>
+                <select name="senderUpiId">
+                    <option
+                            th:each="acc : ${accounts}"
+                            th:value="${acc.upiId}"
+                            th:text="${acc.upiId}
+                                 + '  —  ₹'
+                                 + ${acc.balance}">
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>To:</label>
+                <select name="receiverUpiId">
+                    <option
+                            th:each="acc : ${accounts}"
+                            th:value="${acc.upiId}"
+                            th:text="${acc.upiId}">
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Amount:</label>
+                <input type="number"
+                       name="amount"
+                       value="100"
+                       min="1"/>
+            </div>
+
+            <button type="submit">
+                🚀 Send via Mesh Network
+            </button>
+
+        </form>
+
+        <!-- Result Message -->
+        <div th:if="${result}"
+             class="result"
+             th:classappend="${result.startsWith('REJECTED')
+                               ? ' rejected' : ''}">
+            <span th:text="${result}"></span>
+        </div>
+    </div>
+
+    <!-- Accounts Table -->
+    <h2>👥 Active Accounts</h2>
+    <table>
+        <tr>
+            <th>UPI ID</th>
+            <th>Account Holder</th>
+            <th>Balance</th>
+        </tr>
+        <tr th:each="acc : ${accounts}">
+            <td th:text="${acc.upiId}"></td>
+            <td th:text="${acc.holderName}"></td>
+            <td th:text="'₹' + ${acc.balance}"></td>
+        </tr>
+    </table>
+
+    <!-- Transaction Ledger -->
+    <h2>📋 Transaction Ledger</h2>
+    <table>
+        <tr>
+            <th>From</th>
+            <th>To</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Time</th>
+        </tr>
+        <tr th:each="tx : ${transactions}">
+            <td th:text="${tx.senderUpiId}"></td>
+            <td th:text="${tx.receiverUpiId}"></td>
+            <td th:text="'₹' + ${tx.amount}"></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${tx.status == 'SETTLED'
+                                     ? ' settled' : ' rejected'}"
+                      th:text="${tx.status}">
+                </span>
+            </td>
+            <td th:text="${tx.settledAt}"></td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        Built from scratch by
+        <strong>Devanshu Jain (DJ)</strong>
+        &nbsp;·&nbsp;
+        Java 17 · Spring Boot 3.3 ·
+        AES-256-GCM · RSA-OAEP · H2 Database
+    </div>
+
+</div>
+</body>
+</html>
