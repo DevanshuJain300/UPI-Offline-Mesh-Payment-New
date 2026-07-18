@@ -214,6 +214,44 @@
         </div>
     </div>
 
+    <!-- Register New Account -->
+    <div class="form-box" style="margin-top:20px;">
+        <h2>👤 Register New Account</h2>
+        <form th:action="@{/register}" method="post">
+
+            <div style="margin:8px 0;">
+                <label>UPI ID:</label>
+                <input type="text"
+                       name="upiId"
+                       placeholder="yourname@upi"
+                       required/>
+            </div>
+
+            <div style="margin:8px 0;">
+                <label>Full Name:</label>
+                <input type="text"
+                       name="holderName"
+                       placeholder="Your Full Name"
+                       required/>
+            </div>
+
+            <div style="margin:8px 0;">
+                <label>Balance:</label>
+                <input type="number"
+                       name="initialBalance"
+                       value="1000"
+                       min="0"
+                       required/>
+            </div>
+
+            <button type="submit"
+                    style="background:#388e3c;
+                       margin-top:10px;">
+                ➕ Register Account
+            </button>
+
+        </form>
+    </div>
     <!-- Accounts Table -->
     <h2>👥 Active Accounts</h2>
     <table>

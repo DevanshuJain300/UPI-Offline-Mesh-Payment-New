@@ -103,4 +103,25 @@ public class MeshController {
 
         return "redirect:/";
     }
+    // Register new account
+    @PostMapping("/register")
+    public String registerAccount(
+            @RequestParam String upiId,
+            @RequestParam String holderName,
+            @RequestParam Double initialBalance) {
+
+        // Check if UPI ID already taken
+        if (accountRepository.findByUpiId(upiId).isPresent()) {
+            return "redirect:/";
+        }
+
+        // Create and save new account
+        Account acc = new Account();
+        acc.setUpiId(upiId);
+        acc.setHolderName(holderName);
+        acc.setBalance(initialBalance);
+        accountRepository.save(acc);
+
+        return "redirect:/";
+    }
 }
