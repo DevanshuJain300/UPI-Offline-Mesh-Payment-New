@@ -1,6 +1,9 @@
 package com.demo.upimesh.controller;
 
 import com.demo.upimesh.model.MeshPacket;
+import com.demo.upimesh.model.Account;
+import com.demo.upimesh.model.Transaction;
+import java.util.List;
 import com.demo.upimesh.repository.AccountRepository;
 import com.demo.upimesh.repository.TransactionRepository;
 import com.demo.upimesh.service.BridgeIngestionService;
@@ -29,10 +32,29 @@ public class MeshController {
     // Show dashboard with accounts and transactions
     @GetMapping("/")
     public String dashboard(Model model) {
-        model.addAttribute("accounts",
-                accountRepository.findAll());
-        model.addAttribute("transactions",
-                transactionRepository.findAll());
+        List<Account> accounts = accountRepository.findAll();
+        List<Transaction> transactions = transactionRepository.findAll();
+
+        // Calculate stats
+        long totalSettled = transactions.stream()
+                .filter(t -> t.getStatus().equals("SETTLED"))
+                .count();
+
+        long totalRejected = transactions.stream()
+                .filter(t -> t.getStatus().equals("REJECTED"))
+                .count();
+
+        double totalAmount = transactions.stream()
+                .filter(t -> t.getStatus().equals("SETTLED"))
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+
+        model.addAttribute("accounts",      accounts);
+        model.addAttribute("transactions",  transactions);
+        model.addAttribute("totalSettled",  totalSettled);
+        model.addAttribute("totalRejected", totalRejected);
+        model.addAttribute("totalAmount",   totalAmount);
+
         return "dashboard";
     }
 

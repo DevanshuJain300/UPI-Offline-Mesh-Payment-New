@@ -121,6 +121,46 @@
     <h1>🏦 DJ's UPI Offline Mesh Payment System</h1>
     <p>Payments encrypted and routed phone-to-phone
         with zero internet on sender's device</p>
+    <!-- Stats Cards -->
+    <div style="display:flex; gap:15px; margin-top:20px;">
+
+        <div style="background:white; padding:20px;
+                border-radius:10px; flex:1;
+                text-align:center;
+                box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+            <div style="font-size:28px; font-weight:bold;
+                    color:#4caf50;"
+                 th:text="${totalSettled}">0</div>
+            <div style="color:#666; margin-top:5px;">
+                ✅ Settled
+            </div>
+        </div>
+
+        <div style="background:white; padding:20px;
+                border-radius:10px; flex:1;
+                text-align:center;
+                box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+            <div style="font-size:28px; font-weight:bold;
+                    color:#f44336;"
+                 th:text="${totalRejected}">0</div>
+            <div style="color:#666; margin-top:5px;">
+                ❌ Rejected
+            </div>
+        </div>
+
+        <div style="background:white; padding:20px;
+                border-radius:10px; flex:1;
+                text-align:center;
+                box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+            <div style="font-size:28px; font-weight:bold;
+                    color:#6200ea;"
+                 th:text="'₹' + ${totalAmount}">₹0</div>
+            <div style="color:#666; margin-top:5px;">
+                💰 Total Settled
+            </div>
+        </div>
+
+    </div>
 
     <!-- Payment Form -->
     <div class="form-box">
