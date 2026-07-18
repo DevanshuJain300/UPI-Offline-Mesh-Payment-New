@@ -2,10 +2,9 @@ package com.demo.upimesh.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
-
 /**
  * Author : Devanshu Jain (DJ)
- * Represents a UPI account holder
+ * Represents a UPI account holderś
  * @Version enables optimistic locking
  * to prevent concurrent balance corruption
  */
